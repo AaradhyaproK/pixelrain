@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photo to Binary Art Generator – Free 0 and 1, ASCII, Matrix and Glitch Effects | Pixelrain</title>
+<meta name="description" content="Turn any photo into binary 0 and 1 art, ASCII, Matrix rain, halftone and glitch effects. Free, runs in your browser, saves lossless PNG and high quality video for Instagram Reels.">
+<meta name="keywords" content="photo to binary art, image to binary converter, photo to ascii art, matrix effect photo, binary code image, glitch effect, halftone generator, instagram reels effect">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="theme-color" content="#000000">
+<meta property="og:type" content="website"><meta property="og:title" content="Pixelrain – turn any photo into binary 0 and 1 art"><meta property="og:description" content="Free photo to binary, ASCII, Matrix and glitch art generator. Save PNG or high quality video.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Pixelrain – photo to binary art"><meta name="twitter:description" content="Make viral 0 and 1 art from any photo, free in your browser.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pixelrain","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free photo to binary, ASCII, Matrix, halftone and glitch art generator that runs in your browser."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I turn a photo into binary art?","acceptedAnswer":{"@type":"Answer","text":"Upload your photo, choose the Binary 01 look, lower the Detail slider for sharper text, then save the image or record a video."}},{"@type":"Question","name":"Is Pixelrain free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free and needs no account."}},{"@type":"Question","name":"Is my photo uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is processed in your browser, so your photo stays on your device."}},{"@type":"Question","name":"Can I post the result on Instagram Reels or TikTok?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose the 9:16 frame, record a video and upload it like any other clip."}}]}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--canvas:#000;--elev:#141314;--surf:#1A1A1A;--light:#F7F7F7;--ink:#EEE;--muted:#818081;--dim:#696869;--acc:#FB460D;--acc2:#FD551D;--sans:'Inter Tight','Helvetica Neue',Arial,sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 1rem/1.5 var(--sans)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(16px,4.5vw,68px);background:var(--canvas);border-bottom:1px solid var(--elev);font:500 .875rem/1.43 var(--mono)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--canvas);z-index:6}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.02em}
+.sq{display:inline-block;width:8px;height:8px;background:var(--acc);flex:none}
+.mid{color:var(--dim);font-weight:400}
+.pair{display:flex;cursor:pointer;min-height:44px}
+.pair span,.pair b{display:flex;align-items:center;background:var(--acc);color:var(--elev);font:500 .875rem var(--mono);text-transform:uppercase;padding:0 14px}
+.pair b{width:44px;justify-content:center;padding:0;margin-left:1px;font-size:1.25rem;font-weight:400}
+.pair:hover span,.pair:hover b{background:var(--acc2)}
+.hero{padding:clamp(48px,9vw,128px) clamp(16px,4.5vw,68px) clamp(40px,6vw,72px)}
+h1{margin:0;font-weight:300;font-size:clamp(3rem,9.5vw,6rem);line-height:1.1;letter-spacing:-.035em;max-width:14ch}
+.hero p{margin:24px 0 0;color:var(--muted);max-width:46ch}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 380px;border-top:1px solid var(--elev);align-items:start}
+.view{position:sticky;top:calc(env(safe-area-inset-top,0px) + 78px);z-index:4;background:var(--canvas);padding:24px clamp(16px,3vw,40px) 16px clamp(16px,4.5vw,68px)}
+canvas{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 190px);background:var(--elev);cursor:crosshair;touch-action:none}
+.cap{display:flex;justify-content:space-between;gap:16px;padding-top:12px;font:400 .875rem/1.5 var(--mono);color:var(--dim);letter-spacing:-.02em}
+.cap span:first-child{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.stage{position:relative;display:flex;justify-content:center;background:var(--elev)}
+.drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000c;font:500 1rem var(--mono);text-transform:uppercase;outline:2px dashed var(--acc);outline-offset:-12px}
+.stage.over .drop{display:flex}
+.panel{background:var(--light);color:var(--elev);padding:24px;display:flex;flex-direction:column;gap:28px}
+.k{font:500 .875rem/1.43 var(--mono);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.panel .btn,.panel button,.chips button{font:500 .875rem/1.2 var(--mono);min-height:44px;padding:0 12px;background:transparent;color:var(--elev);border:1px solid #D4D4D4;cursor:pointer;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+#themes{display:grid;grid-template-columns:1fr 1fr}
+.chips button:hover{border-color:var(--elev)}
+.chips button.on{background:var(--elev);color:var(--ink);border-color:var(--elev)}
+.chips button.on::before{content:"";display:inline-block;width:6px;height:6px;background:var(--acc);margin-right:8px;vertical-align:middle}
+.solid{background:var(--elev)!important;color:var(--ink)!important;border-color:var(--elev)!important;text-transform:uppercase}
+.solid:hover{background:#000!important}
+.url{display:flex}
+.url input{flex:1;min-width:0;height:44px;border:1px solid #D4D4D4;border-right:0;background:#fff;color:var(--elev);padding:0 12px;font:400 .875rem var(--mono)}
+.url input::placeholder{color:var(--dim)}
+.url button{text-transform:uppercase}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair.big{width:100%}.pair.big span{flex:1}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px;margin:0}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:center;font:400 .8125rem/1.6 var(--mono);margin-bottom:4px}.sl output{color:var(--dim)}.sl input{grid-column:1/-1;height:28px}
+.note{margin:8px 0 0;font:400 .8125rem/1.5 var(--sans);color:var(--dim)}
+.err{color:#B3260A}
+button:focus-visible,.pair:focus-within,input:focus-visible,.pair:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--acc);color:var(--elev);padding:12px 16px;font:500 .875rem var(--mono);text-transform:uppercase;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.work{grid-template-columns:1fr}.mid{display:none}.view{padding:10px 16px 8px;border-bottom:1px solid var(--elev)}canvas{max-height:40vh}.cap{padding-top:8px}.cap span:last-child{display:none}}
+.seo{background:var(--light);color:var(--elev);padding:clamp(48px,8vw,128px) clamp(16px,4.5vw,68px);display:grid;gap:clamp(40px,6vw,64px)}
+.seo h2{margin:0 0 24px;font-weight:500;font-size:clamp(2rem,5vw,4rem);line-height:1.125;letter-spacing:-.05em;max-width:16ch}
+.seo p{margin:0 0 16px;max-width:62ch;color:#4a494a}
+.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+.looks article{border-top:1px solid var(--elev);padding:16px 0 24px}
+.looks h3{margin:0 0 6px;font:500 .875rem/1.43 var(--mono);display:flex;align-items:center;gap:8px}
+.looks p{margin:0;font-size:.9375rem}
+.seo details{border-top:1px solid var(--elev);padding:14px 0;max-width:72ch}
+.seo summary{cursor:pointer;font:500 1rem/1.5 var(--sans);min-height:28px}
+.seo summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seo details p{margin:10px 0 0}
+footer{padding:24px clamp(16px,4.5vw,68px);font:400 .875rem var(--mono);color:var(--dim);border-top:1px solid var(--elev)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top"><span class="brand"><i class="sq"></i>PIXELRAIN</span><span class="mid">Runs in your browser. Photos stay on your device.</span>
+<label class="pair" for="f"><span>Upload photo</span><b aria-hidden="true">+</b></label></header>
+
+<section class="hero"><h1>Turn any photo into binary art</h1><p>Free photo to 0 and 1, ASCII, Matrix and glitch art. Move the pointer over it, then save a sharp image or a high quality video.</p></section>
+
+<section class="work">
+<div class="view"><div class="stage" id="stage"><canvas id="c" aria-label="Art preview. Move the pointer over it to bend the effect."></canvas><div class="drop">Drop photo here</div></div>
+<div class="cap"><span><i class="sq"></i><span id="cap">Binary 01</span></span><span>Move over the image</span></div></div>
+
+<aside class="panel">
+<div><p class="k"><i class="sq"></i>SOURCE</p>
+<input id="f" type="file" accept="image/*" hidden>
+<div class="url"><input id="u" type="url" placeholder="Paste an image link" aria-label="Image link"><button id="ul" class="solid">Load</button></div>
+<p class="note" id="ue">Or drop a file on the image, or paste one with Ctrl+V.</p></div>
+<div><p class="k"><i class="sq"></i>FRAME</p><div class="chips" id="frames"></div><p class="note" id="fs">Output size: 720 × 720 px</p></div>
+<div><p class="k"><i class="sq"></i>SIZE</p><div class="chips" id="sizes"></div><p class="note">Long side: Small 720 px, HD 1080, Large 1440, Ultra 2160, 4K 3840. Bigger sizes keep every 0 and 1 sharp when you zoom in, but need a strong computer and take a moment to apply. Saved images and videos use this size.</p></div>
+<div><p class="k"><i class="sq"></i>LOOK</p><div class="chips" id="themes"></div></div>
+<div><p class="k"><i class="sq"></i>COLOUR</p><div class="chips" id="pals"></div></div>
+<div><p class="k"><i class="sq"></i>DETAIL</p><input id="d" type="range" min="3" max="24" value="5" aria-label="Detail size"><p class="note">Slide left for finer, sharper detail. Raise Clarity to make small text readable.</p></div>
+<div><p class="k"><i class="sq"></i>ADJUST</p><div id="adj"></div><div class="chips row" style="margin-top:10px"><button id="an" class="on">Animation: On</button><button id="au" class="on">Auto levels</button><button id="inv">Invert</button><button id="rst">Reset</button></div></div>
+<div><p class="k"><i class="sq"></i>EXPORT</p>
+<div class="row"><button id="png" class="solid">Save image</button><button id="vid" class="solid">Record 6s</button></div>
+<button id="emb" style="width:100%;margin-top:6px">Copy embed code</button>
+<p class="note" id="st">Video is recorded at a very high bitrate (MP4 where your browser supports it, otherwise WebM). Browsers can’t record truly lossless video, so for the sharpest result save the PNG, which is lossless.</p></div>
+</aside>
+</section>
+<section class="seo">
+<div><h2>Free photo to binary art generator</h2>
+<p>Pixelrain turns any picture into art made of 0s and 1s, ASCII characters, falling Matrix code, halftone dots, floating bars, waves, glitch and neon. It runs entirely in your browser, so your photos are never uploaded.</p>
+<p>Save a lossless PNG or a high bitrate video, sized for Instagram Reels, TikTok, YouTube Shorts, posters and websites. Pick a 4K size and every single 0 and 1 stays sharp when you zoom in.</p></div>
+<div><h2>Eight looks, one photo</h2><div class="looks">
+<article><h3><i class="sq"></i>Binary 01</h3><p>Your photo drawn with glowing 0 and 1 digits that bend under your cursor.</p></article>
+<article><h3><i class="sq"></i>Matrix rain</h3><p>Green code falling over the picture, like the classic movie effect.</p></article>
+<article><h3><i class="sq"></i>ASCII art</h3><p>Letters and symbols chosen by brightness to redraw your image as text.</p></article>
+<article><h3><i class="sq"></i>Halftone</h3><p>Pulsing dots in the style of print and pop art.</p></article>
+<article><h3><i class="sq"></i>Floating bars</h3><p>Tiles that float and lift up when you hover over them.</p></article>
+<article><h3><i class="sq"></i>Wave</h3><p>A water ripple that follows your pointer across the photo.</p></article>
+<article><h3><i class="sq"></i>Glitch</h3><p>RGB split and scanlines for a broken-screen look.</p></article>
+<article><h3><i class="sq"></i>Neon</h3><p>Duotone glow with moving scanlines.</p></article></div></div>
+<div><h2>Questions</h2>
+<details><summary>How do I turn a photo into binary art?</summary><p>Upload your photo, choose Binary 01, lower the Detail slider for sharper text, raise Clarity if the writing is soft, then save the image or record a video.</p></details>
+<details><summary>Is Pixelrain free?</summary><p>Yes. It is free and needs no account.</p></details>
+<details><summary>Is my photo uploaded anywhere?</summary><p>No. Everything is processed in your browser and your photo stays on your device.</p></details>
+<details><summary>Can I post the result on Instagram Reels or TikTok?</summary><p>Yes. Choose the 9:16 frame, record a video and upload it like any other clip.</p></details>
+<details><summary>What file formats can I save?</summary><p>PNG images, which are lossless, and video as MP4 in browsers that support it, otherwise WebM.</p></details></div>
+</section>
+<footer>Pixelrain. Photo to binary, ASCII, Matrix and glitch art.</footer>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d',{alpha:false}),S=720;
+cv.width=cv.height=S;
+const off=document.createElement('canvas');off.width=off.height=S;const ox=off.getContext('2d',{willReadFrequently:true});
+const PAL=[[251,70,13],[238,238,238],[0,255,90],[40,230,255],null],PN=['Orange','White','Green','Cyan','Photo'];
+const TH=['Binary 01','Matrix rain','ASCII','Halftone','Floating bars','Wave','Glitch','Neon'];
+let W=720,H=720,K=1,FR=0,LS=1080,curIm=null;
+const adjc=document.createElement('canvas');adjc.width=adjc.height=S;const adjx=adjc.getContext('2d');
+const DEF={b:0,c:0,s:100,g:0,gr:0,v:0,sp:100,sh:40,auto:true,anim:true},A={...DEF,inv:false};
+let gk='',gc=null,ver=0,dirty=1,recOn=0;
+let src,chan=[],duo,theme=0,pal=0,dens=5,mx=-999,my=-999,t=0;
+
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2200)}
+
+function demo(){
+  const d=document.createElement('canvas');d.width=d.height=720;const g2=d.getContext('2d');
+  const g=g2.createLinearGradient(0,0,720,720);g.addColorStop(0,'#1a0838');g.addColorStop(1,'#0a2a4a');g2.fillStyle=g;g2.fillRect(0,0,720,720);
+  const r=g2.createRadialGradient(300,280,20,360,360,260);r.addColorStop(0,'#fff');r.addColorStop(.5,'#ff5ae0');r.addColorStop(1,'#2a0f6a');
+  g2.fillStyle=r;g2.beginPath();g2.arc(360,360,250,0,7);g2.fill();
+  g2.lineWidth=26;g2.strokeStyle='#38f0ff';g2.beginPath();g2.ellipse(360,360,330,90,-.5,0,7);g2.stroke();
+  curIm=d;layout();
+}
+function load(file){
+  if(!file||!file.type.startsWith('image/'))return toast('Choose an image file');
+  const im=new Image();im.onload=()=>{curIm=im;layout();toast('Photo loaded')};im.src=URL.createObjectURL(file);
+}
+function prep(){
+  const id=ox.getImageData(0,0,W,H),d=id.data,bb=A.b*2.55,cc=(259*(A.c*2.55+255))/(255*(259-A.c*2.55)),sa=A.s/100;
+  let lo=0,hi=255;
+  if(A.auto){const hs=new Uint32Array(256),tot=W*H;let a=0;for(let i=0;i<d.length;i+=4)hs[(d[i]*.3+d[i+1]*.59+d[i+2]*.11)|0]++;
+    for(lo=0;lo<254&&(a+=hs[lo])<tot*.01;lo++);a=0;for(hi=255;hi>1&&(a+=hs[hi])<tot*.01;hi--);if(hi-lo<30){lo=0;hi=255}}
+  const ak=255/(hi-lo);
+  for(let i=0;i<d.length;i+=4){let r=(d[i]-lo)*ak,g=(d[i+1]-lo)*ak,b=(d[i+2]-lo)*ak;const l=r*.3+g*.59+b*.11;r=l+(r-l)*sa;g=l+(g-l)*sa;b=l+(b-l)*sa;
+    r=cc*(r+bb-128)+128;g=cc*(g+bb-128)+128;b=cc*(b+bb-128)+128;if(A.inv){r=255-r;g=255-g;b=255-b}d[i]=r;d[i+1]=g;d[i+2]=b}
+  if(A.sh){const a=A.sh/100*1.3,o=new Uint8ClampedArray(d),w4=W*4;
+    for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=(y*W+xx)*4;for(let c=0;c<3;c++){const j=i+c;d[j]=o[j]*(1+4*a)-a*(o[j-4]+o[j+4]+o[j-w4]+o[j+w4])}}}
+  adjx.putImageData(id,0,0);src=d;chan=[];ver++;dirty=1;
+  for(let c=0;c<3;c++){const k=document.createElement('canvas');k.width=W;k.height=H;const kx=k.getContext('2d'),d=kx.createImageData(W,H);
+    for(let i=0;i<src.length;i+=4){d.data[i+c]=src[i+c];d.data[i+3]=255}kx.putImageData(d,0,0);chan.push(k)}
+  duoBuild();
+}
+function duoBuild(){
+  duo=document.createElement('canvas');duo.width=W;duo.height=H;const dx=duo.getContext('2d'),d=dx.createImageData(W,H),p=PAL[pal]||[255,60,210],sh=[40,0,110];
+  for(let i=0;i<src.length;i+=4){const l=Math.pow((src[i]*.3+src[i+1]*.59+src[i+2]*.11)/255,.8);
+    for(let c=0;c<3;c++)d.data[i+c]=sh[c]+(p[c]-sh[c])*l;d.data[i+3]=255}
+  dx.putImageData(d,0,0);
+}
+const TC=new Map();
+function tint(r,g,b,l,a){const p=PAL[pal],qa=Math.round(Math.min(1,a)*16),ql=Math.round(Math.min(1,l)*31),key=p?pal*1000+ql*20+qa:1e6+(((r>>2)<<12)|((g>>2)<<6)|(b>>2))*17+qa;
+  let v=TC.get(key);if(!v){if(TC.size>30000)TC.clear();const f=.2+.8*ql/31;v=p?`rgba(${p[0]*f|0},${p[1]*f|0},${p[2]*f|0},${qa/16})`:`rgba(${r&252},${g&252},${b&252},${qa/16})`;TC.set(key,v)}return v}
+function gcache(){
+  const c=Math.round(dens*K),nx=W/c|0,ny=H/c|0,key=W+'x'+H+'c'+c+'v'+ver;
+  if(gk!==key){gk=key;gc=new Float32Array(nx*ny*4);const q=[.2,.5,.8];
+    for(let gy=0;gy<ny;gy++)for(let gx=0;gx<nx;gx++){let r=0,g=0,b=0;
+      for(const fy of q)for(const fx of q){const i=((((gy+fy)*c)|0)*W+(((gx+fx)*c)|0))*4;r+=src[i];g+=src[i+1];b+=src[i+2]}
+      const o=(gy*nx+gx)*4;gc[o]=r/9;gc[o+1]=g/9;gc[o+2]=b/9;gc[o+3]=(r*.3+g*.59+b*.11)/2295}}
+  return[c,nx,ny]}
+function grid(fn){
+  const[c,nx,ny]=gcache(),rd=170*K,x0=mx-rd,x1=mx+rd,y0=my-rd,y1=my+rd;
+  for(let gy=0;gy<ny;gy++)for(let gx=0;gx<nx;gx++){
+    const o=(gy*nx+gx)*4,cx=gx*c+c/2,cy=gy*c+c/2,k=(cx>x0&&cx<x1&&cy>y0&&cy<y1)?Math.max(0,1-Math.hypot(cx-mx,cy-my)/rd):0;
+    fn(gx,gy,cx,cy,gc[o]|0,gc[o+1]|0,gc[o+2]|0,gc[o+3],k,c,ny);
+  }
+}
+const hash=(a,b)=>((a*374761+b*668265)>>>0);
+function clear(){x.globalCompositeOperation='source-over';x.fillStyle='#04050a';x.fillRect(0,0,W,H)}
+
+const BK={key:''};
+const draw=[
+()=>{clear();x.textAlign='center';x.textBaseline='middle';
+  const[c,nx,ny]=gcache(),N=nx*ny,rd=170*K,P=PAL[pal],bf=`700 ${c*1.05}px "Geist Mono",monospace`,bk=gk+'p'+pal;
+  if(BK.key!==bk){BK.key=bk;BK.X=new Float32Array(N);BK.Y=new Float32Array(N);BK.H=new Uint8Array(N);BK.F=new Uint8Array(N);BK.Q=new Int8Array(N);BK.b=Array.from({length:24},()=>[]);
+    BK.hf=Array.from({length:9},(_,i)=>`700 ${c*(1.05+i/8*1.1)}px monospace`);
+    for(let i=0;i<N;i++){const gx=i%nx,gy=(i/nx)|0,h=hash(gx,gy),l=gc[i*4+3];BK.X[i]=gx*c+c/2;BK.Y[i]=gy*c+c/2;BK.H[i]=(h>>9)&1;BK.F[i]=(h>>3)%14==0?1:0;
+      if(l<.04){BK.Q[i]=-1;continue}const q=Math.min(23,(Math.pow(l,.8)*24)|0);BK.Q[i]=q;BK.b[q].push(i)}}
+  const ft=t*4|0,col=q=>tint(0,0,0,(q+.5)/24,.18+Math.pow((q+.5)/24,.875)*.82),pc=i=>tint(gc[i*4]|0,gc[i*4+1]|0,gc[i*4+2]|0,Math.pow(gc[i*4+3],.8),.18+Math.pow(gc[i*4+3],.7)*.82),hov=[];
+  x.font=bf;
+  for(let q=0;q<24;q++){const bq=BK.b[q];if(!bq.length)continue;if(P)x.fillStyle=col(q);
+    for(let j=0;j<bq.length;j++){const i=bq[j],cx=BK.X[i],cy=BK.Y[i];
+      if(cx>mx-rd&&cx<mx+rd&&cy>my-rd&&cy<my+rd){hov.push(i);continue}
+      if(!P)x.fillStyle=pc(i);x.fillText((BK.H[i]+(BK.F[i]?ft:0))&1?'1':'0',cx,cy)}}
+  let lf=-1;
+  for(let j=0;j<hov.length;j++){const i=hov[j],cx=BK.X[i],cy=BK.Y[i],k=Math.max(0,1-Math.hypot(cx-mx,cy-my)/rd),ks=Math.round(k*8);
+    if(ks!==lf){x.font=ks?BK.hf[ks]:bf;lf=ks}
+    x.fillStyle=P?col(BK.Q[i]):pc(i);x.fillText((BK.H[i]+(BK.F[i]?ft:0))&1?'1':'0',cx,cy+Math.sin(t*4+(i%nx)*.5)*k*c*1.3)}
+},
+()=>{clear();x.textAlign='center';x.textBaseline='middle';
+  let lf=-1;const c0=Math.round(dens*K),FM=Array.from({length:5},(_,i)=>`700 ${c0*(1+i/4*.5)}px monospace`);
+  grid((gx,gy,cx,cy,r,g,b,l,k,c,n)=>{const L=n+16,hd=(t*(5+gx*37%9)+gx*53%40)%L;let d=hd-gy;if(d<0)d+=L;
+    let a=d<16?1-d/16:0;if(l<.05&&a<.8)return;const v=Math.max(.15,a)*(.35+l*.9);
+    {const ks=Math.round(k*4);if(ks!==lf){x.font=FM[ks];lf=ks}}x.fillStyle=d<1.2?`rgba(235,255,240,${Math.min(1,v+.3)})`:tint(r,g,b,Math.min(1,v),Math.min(1,v+.1));
+    x.fillText(((hash(gx,gy)>>5)+(t*9|0)*(gx&1))&1,cx,cy)})},
+()=>{clear();x.textAlign='center';x.textBaseline='middle';const R=' .:-=+*#%@';let lf=-1;const c0=Math.round(dens*K),FT=Array.from({length:9},(_,i)=>`700 ${c0*(1.15+i/8*1.2)}px monospace`);
+  grid((gx,gy,cx,cy,r,g,b,l,k,c)=>{const ch=R[Math.min(9,l*10|0)];if(ch==' ')return;
+    {const ks=Math.round(k*8);if(ks!==lf){x.font=FT[ks];lf=ks}}x.fillStyle=tint(r,g,b,l,.95);x.fillText(ch,cx+Math.sin(t*5+gy*.4)*k*5,cy)})},
+()=>{clear();
+  grid((gx,gy,cx,cy,r,g,b,l,k,c)=>{const rad=c/2*(l*1.35)*(1+.3*Math.sin(t*2.5+gx*.3+gy*.3))+k*c*.45;if(rad<.4)return;
+    x.fillStyle=tint(r,g,b,l,1);x.beginPath();x.arc(cx,cy,rad,0,7);x.fill()})},
+()=>{clear();
+  grid((gx,gy,cx,cy,r,g,b,l,k,c)=>{const w=c-2,h=w*(.35+l*.9),fl=Math.sin(t*2+gx*.25+gy*.17)*3-k*22;
+    x.fillStyle=tint(r,g,b,l,.25+l*.75);x.fillRect(cx-w/2,cy-h/2+fl,w,h);if(k>.25){x.globalAlpha=k*.45;x.fillStyle='#fff';x.fillRect(cx-w/2,cy-h/2+fl,w,h);x.globalAlpha=1}});},
+()=>{clear();
+  for(let y=0;y<H;y+=3){const k=Math.max(0,1-Math.abs(y-my)/200),dx=Math.sin(y*.03+t*3)*14+Math.sin((y-my)*.06-t*9)*k*(mx>0?40:0);
+    x.drawImage(adjc,0,y,W,3,dx,y,W,3)}},
+()=>{x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  const k=mx>0?Math.max(0,1-Math.hypot(mx-W/2,my-H/2)/500)*14:0,s=(8+Math.sin(t*3)*3+k)*K;
+  x.drawImage(chan[0],-s,0);x.drawImage(chan[1],0,0);x.drawImage(chan[2],s,0);x.globalCompositeOperation='source-over';
+  const seed=Math.floor(t*7);for(let i=0;i<7;i++){const q=hash(seed,i),y=q%H,h=8+q%46,sh=(q>>8)%80-40;x.drawImage(cv,0,y,W,h,sh,y,W,h)}
+  x.fillStyle='#0003';for(let y=0;y<H;y+=4)x.fillRect(0,y,W,1)},
+()=>{clear();x.drawImage(duo,0,0);x.globalCompositeOperation='lighter';x.filter=`blur(${10*K}px)`;x.globalAlpha=.7+Math.sin(t*3)*.2;x.drawImage(duo,0,0);x.filter='none';x.globalAlpha=1;
+  if(mx>0){const g=x.createRadialGradient(mx,my,0,mx,my,160*K);g.addColorStop(0,'#ffffff77');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.globalCompositeOperation='source-over';x.fillStyle='#0004';for(let y=(t*30)%4;y<H;y+=4)x.fillRect(0,y,W,1.5)}
+];
+let lm=0;
+function post(){x.save();
+  if(A.g){x.globalCompositeOperation='lighter';x.filter=`blur(${12*K}px)`;x.globalAlpha=A.g/100;x.drawImage(cv,0,0)}
+  x.restore();x.save();
+  if(A.gr){x.globalAlpha=A.gr/100*.4;x.globalCompositeOperation='overlay';x.fillStyle=noiseP;x.translate(Math.random()*256|0,Math.random()*256|0);x.fillRect(-256,-256,W+256,H+256)}
+  x.restore();
+  if(A.v){const g=x.createRadialGradient(W/2,H/2,Math.max(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#0000');g.addColorStop(1,`rgba(0,0,0,${A.v/100})`);x.fillStyle=g;x.fillRect(0,0,W,H)}}
+function frame(ms){const dt=Math.min(.1,(ms-lm)/1000);lm=ms;if(A.anim)t+=dt*A.sp/100;if(src&&(A.anim||dirty||mx>0||recOn)){dirty=0;draw[theme]();post()}requestAnimationFrame(frame)}
+
+function chips(el,arr,get,set){arr.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{set(i);[...el.children].forEach((c,j)=>c.classList.toggle('on',j==i))};if(i==get)b.classList.add('on');el.appendChild(b)})}
+chips($('themes'),TH,0,i=>{theme=i;$('cap').textContent=TH[i]});
+chips($('pals'),PN,0,i=>{pal=i;if(src)duoBuild()});
+$('d').oninput=e=>dens=+e.target.value;
+$('f').onchange=e=>load(e.target.files[0]);
+const st=$('stage');
+['dragenter','dragover'].forEach(v=>st.addEventListener(v,e=>{e.preventDefault();st.classList.add('over')}));
+['dragleave','drop'].forEach(v=>st.addEventListener(v,e=>{e.preventDefault();st.classList.remove('over')}));
+st.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+let rc=null;function mv(e){if(!rc)rc=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;mx=(p.clientX-rc.left)/rc.width*W;my=(p.clientY-rc.top)/rc.height*H}
+addEventListener('scroll',()=>rc=null,true);addEventListener('resize',()=>rc=null);cv.addEventListener('pointerenter',()=>rc=null);
+cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+cv.addEventListener('pointerleave',()=>{mx=my=-999});cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')mx=my=-999});
+
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('png').onclick=()=>cv.toBlob(b=>{save(b,'pixelrain-'+TH[theme].replace(/\W+/g,'-').toLowerCase()+'.png');toast('Image saved')});
+$('vid').onclick=()=>{
+  if(!window.MediaRecorder)return toast('This browser can’t record video');
+  const mt=['video/mp4;codecs=avc1','video/webm;codecs=av01','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m)),ext=mt.includes('mp4')?'mp4':'webm',rec=new MediaRecorder(cv.captureStream(60),{mimeType:mt,videoBitsPerSecond:Math.min(150e6,Math.max(30e6,W*H*60*.4))}),ch=[];
+  rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{recOn=0;save(new Blob(ch,{type:mt.split(';')[0]}),'pixelrain.'+ext);$('st').textContent='Video saved as '+ext.toUpperCase()+' at '+W+' × '+H+' px.';$('vid').disabled=false};
+  rec.start();recOn=1;$('vid').disabled=true;let s=6;$('st').textContent='Recording… move over the art. '+s+'s';
+  const iv=setInterval(()=>{s--;$('st').textContent='Recording… move over the art. '+s+'s';if(s<=0){clearInterval(iv);rec.stop()}},1000);
+};
+$('emb').onclick=()=>{const c=`<iframe src="${location.href.split('#')[0]}" width="100%" height="900" style="border:0" allow="clipboard-write"></iframe>`;
+  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Embed code copied'),()=>toast('Copy blocked – share the page link instead'))};
+
+function place(im){curIm=im;layout();toast('Photo loaded')}
+function loadUrl(){const u=$('u').value.trim(),n=$('ue');
+  if(!/^https?:\/\//i.test(u)){n.className='note err';n.textContent='Paste a full link that starts with https://';return}
+  const im=new Image();im.crossOrigin='anonymous';n.className='note';n.textContent='Loading…';
+  im.onload=()=>{try{place(im);n.textContent='Loaded from link.'}catch(e){n.className='note err';n.textContent='That site blocks outside use. Save the image and upload it instead.'}};
+  im.onerror=()=>{n.className='note err';n.textContent='Could not load that link. The site may block outside use. Save the image and upload it, or paste it with Ctrl+V.'};
+  im.src=u}
+$('ul').onclick=loadUrl;$('u').addEventListener('keydown',e=>{if(e.key==='Enter')loadUrl()});
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it)load(it.getAsFile())});
+const nc=document.createElement('canvas');nc.width=nc.height=256;{const nx=nc.getContext('2d'),nd=nx.createImageData(256,256);for(let i=0;i<nd.data.length;i+=4){const v=Math.random()*255;nd.data[i]=nd.data[i+1]=nd.data[i+2]=v;nd.data[i+3]=255}nx.putImageData(nd,0,0)}
+const noiseP=x.createPattern(nc,'repeat');
+const SL=[['Clarity','sh',0,100],['Brightness','b',-100,100],['Contrast','c',-100,100],['Saturation','s',0,200],['Glow','g',0,100],['Grain','gr',0,100],['Vignette','v',0,100],['Speed','sp',0,300]];
+let pend=0;const sched=()=>{if(!pend){pend=1;requestAnimationFrame(()=>{pend=0;if(src)prep()})}};
+SL.forEach(([n,k,mi,ma])=>{const r=document.createElement('div');r.className='sl';
+  r.innerHTML=`<label for="a_${k}">${n}</label><output id="o_${k}">${A[k]}</output><input id="a_${k}" type="range" min="${mi}" max="${ma}" value="${A[k]}">`;
+  $('adj').appendChild(r);r.querySelector('input').oninput=e=>{A[k]=+e.target.value;$('o_'+k).textContent=A[k];if(k!='g'&&k!='gr'&&k!='v'&&k!='sp')sched()}});
+$('inv').onclick=e=>{A.inv=!A.inv;e.target.classList.toggle('on',A.inv);sched()};
+$('rst').onclick=()=>{Object.assign(A,DEF,{inv:false});SL.forEach(([n,k])=>{$('a_'+k).value=A[k];$('o_'+k).textContent=A[k]});$('inv').classList.remove('on');$('au').classList.add('on');$('an').classList.add('on');$('an').textContent='Animation: On';sched()};
+const FRN=['Original','1:1','4:5','9:16','16:9'],FRR=[0,1,4/5,9/16,16/9],LSV=[720,1080,1440,2160,3840];
+function layout(){
+  if(!curIm)return;
+  const iw=curIm.width,ih=curIm.height,Rt=FR?FRR[FR]:iw/ih;
+  W=Rt>=1?LS:Math.round(LS*Rt);H=Rt>=1?Math.round(LS/Rt):LS;W&=~1;H&=~1;K=LS/720;
+  [cv,off,adjc].forEach(c=>{c.width=W;c.height=H});
+  const sc=Math.max(W/iw,H/ih),w=iw*sc,h=ih*sc;
+  ox.fillStyle='#000';ox.fillRect(0,0,W,H);ox.drawImage(curIm,(W-w)/2,(H-h)/2,w,h);
+  $('fs').textContent='Output size: '+W+' × '+H+' px';prep();
+}
+chips($('frames'),FRN,0,i=>{FR=i;layout()});
+chips($('sizes'),['Small','HD','Large','Ultra','4K'],1,i=>{LS=LSV[i];layout()});
+$('an').onclick=e=>{A.anim=!A.anim;e.target.classList.toggle('on',A.anim);e.target.textContent='Animation: '+(A.anim?'On':'Off')};
+$('au').onclick=e=>{A.auto=!A.auto;e.target.classList.toggle('on',A.auto);sched()};
+document.addEventListener('input',()=>dirty=1);document.addEventListener('click',()=>dirty=1);cv.addEventListener('pointerleave',()=>dirty=1);
+demo();requestAnimationFrame(frame);
+</script></body></html>
